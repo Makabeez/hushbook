@@ -15,37 +15,55 @@ the price is set by whoever sees the order flow first, not by real demand.
 
 ## How HushBook works
 
-A uniform-price batch auction where every bid is an encrypted `(price step, quantity)` pair:
+A uniform-price batch auction. Every bid is an encrypted `(price step, quantity)` pair, paid up front in a confidential
+dollar (ERC-7984, e.g. cUSDC).
 
-1. **Bid.** The buyer encrypts price and size in the browser. The contract adds the bid to an **encrypted demand
-   curve**: for every price step `t`, `demand[t]` is the total quantity bid at price `t` or higher. Nothing about the
-   bid is readable onchain.
-2. **Close.** The contract counts, under FHE, how many price steps have `demand[t] >= supply`. Because demand only falls
-   as the price rises, that count _is_ the clearing price.
-3. **Reveal.** Only that count is made publicly decryptable, and the result is accepted onchain only with Zama KMS
-   signatures (`FHE.checkSignatures`).
+1. **Bid.** The buyer encrypts price and size in the browser and lets the sale pull the deposit (`quantity × price`)
+   from their confidential balance. Confidential transfers are all-or-nothing, so a bid whose deposit cannot be paid
+   silently counts as zero: nobody can fake demand. The bid is added to an **encrypted demand curve**: for every price
+   step `s`, `demand[s]` is the total quantity bid at step `s` or higher.
+2. **Close.** After the deadline anyone can close. The contract counts, under FHE, how many price steps have
+   `demand[s] >= supply`. Because demand only falls as the price rises, that count _is_ the clearing price.
+3. **Reveal.** Only that count is made publicly decryptable, and it is accepted onchain only with Zama KMS signatures
+   (`FHE.checkSignatures`).
+4. **Allocate.** Anyone can process the bids in batches. Bids above the clearing price are filled in full; bids exactly
+   at it share what is left, in bid order; bids below get nothing. Every winner pays the **same clearing price**: the
+   contract mints their tokens (a confidential `LaunchToken`) and refunds the rest of the deposit, all encrypted. If the
+   sale is undersubscribed it clears at the base price and everyone is filled.
+5. **Proceeds.** The seller withdraws the encrypted proceeds. Unsold tokens are simply never minted.
 
 Each bid touches every price step once, so the cost of a bid does not depend on how many people bid, and closing the
 sale costs the same with 10 bidders or 10,000.
 
 ### What stays encrypted, and who can decrypt it
 
-| Data                            | Visibility                        |
-| ------------------------------- | --------------------------------- |
-| Each bid's price and quantity   | Only the bidder                   |
-| The demand curve                | Nobody, ever                      |
-| Clearing price                  | Public, after close, KMS-verified |
-| Allocations and payments (next) | Only their owner                  |
+| Data                                    | Visibility                                |
+| --------------------------------------- | ----------------------------------------- |
+| Each bid's price, quantity and deposit  | Only the bidder                           |
+| The demand curve                        | Nobody, ever                              |
+| Each allocation and refund              | Only the bidder                           |
+| Total tokens sold, seller proceeds      | Only the seller (proceeds)                |
+| Clearing price                          | Public, after close, KMS-verified         |
+| Who bid, how many bids, sale parameters | Public (addresses and timing are onchain) |
 
 ## Measured cost (Zama FHEVM mock)
 
-| Price steps | HCU per bid | HCU to close | Per-tx limit |
-| ----------- | ----------- | ------------ | ------------ |
-| 8           | 2,152,032   | 2,072,064    | 20,000,000   |
-| 16          | 4,304,032   | 4,144,064    | 20,000,000   |
-| 32          | 8,608,032   | 8,288,064    | 20,000,000   |
+| Price steps | HCU per bid | HCU to close | HCU per allocate call (5 bids) | Per-tx limit |
+| ----------- | ----------- | ------------ | ------------------------------ | ------------ |
+| 8           | 4,241,128   | 2,072,064    | 11,926,544                     | 20,000,000   |
+| 16          | 6,393,128   | 4,144,064    | 11,926,544                     | 20,000,000   |
+| 32          | 10,697,128  | 8,288,064    | 11,926,544                     | 20,000,000   |
 
-Every test also checks the encrypted clearing price against a plain calculation of the same bids.
+Depth stays under 3M of the 5M limit in every case. `allocate` is capped at 5 bids per call.
+
+## Tests
+
+Every sale in the test suite is replayed against a plain-text implementation of the same rules, and the suite decrypts
+each bidder's token and cash balance and the seller's proceeds to check them to the unit. Covered: clearing in the
+middle, the clearing step split between two bids, an unfunded bid, an undersubscribed sale, out-of-range inputs, several
+bids from one address, pseudo-random sales, phase and role checks, and the 64-bit overflow guard. The suite was also
+checked against deliberately broken versions of the contract (no cap at the margin, no refund, unfunded bids counted,
+clearing off by one, paying the bid price): each one fails it.
 
 ## Run it
 
@@ -62,7 +80,7 @@ config everywhere else, so the same contract runs on the local mock and on BSC t
 ## Status
 
 - [x] Encrypted demand curve, clearing price under FHE, KMS-verified reveal, tests with HCU limits
-- [ ] Confidential payment in cUSDC (ERC-7984) and encrypted allocations, refunds
+- [x] Confidential deposits (ERC-7984), encrypted allocations at one clearing price, refunds, seller proceeds
 - [ ] Deploy on BNB Smart Chain testnet
 - [ ] Web app
 - [ ] Demo video and X thread
