@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Sealed-bid token sales on BNB Chain. Bids are encrypted with Zama FHE; only the clearing price is revealed."
+    />
+    <meta name="theme-color" content="#ECEFE6" />
+    <title>HushBook · sealed-bid token sales</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Zama relayer SDK (copied from node_modules by scripts/copy-sdk.mjs); exposes window.relayerSDK -->
+    <script src="/relayer-sdk-js.umd.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
