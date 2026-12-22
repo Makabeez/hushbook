@@ -1,0 +1,16 @@
+{
+  "network": "bscTestnet",
+  "chainId": 97,
+  "address": "0x27d4afF58F2EE84b1f07dF7F1C5BA362308df3f1",
+  "token": "0xe4fc037B788aab218902b075aB330F350c4549D4",
+  "payment": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "seller": "0xd96280D12F35f88a216daC4be12405fE310dcAa9",
+  "steps": 8,
+  "supply": "1000000",
+  "basePrice": "100000",
+  "stepSize": "20000",
+  "endTime": 1797953884,
+  "endTimeISO": "2026-12-22T15:38:04.000Z",
+  "txHash": "0x399db19b64c3ef9c685d2537f29bb5f7d052e82814496931d75f31f5c05efe7f",
+  "block": 149983800
+}

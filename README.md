@@ -46,6 +46,30 @@ sale costs the same with 10 bidders or 10,000.
 | Clearing price                          | Public, after close, KMS-verified         |
 | Who bid, how many bids, sale parameters | Public (addresses and timing are onchain) |
 
+## Live on BNB Smart Chain testnet
+
+| Contract                           | Address (chain 97)                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| HushBookSale (end-to-end run)      | [`0x27d4afF58F2EE84b1f07dF7F1C5BA362308df3f1`](https://testnet.bscscan.com/address/0x27d4afF58F2EE84b1f07dF7F1C5BA362308df3f1) |
+| LaunchToken HUSH (confidential)    | [`0xe4fc037B788aab218902b075aB330F350c4549D4`](https://testnet.bscscan.com/address/0xe4fc037B788aab218902b075aB330F350c4549D4) |
+| Payment: Zama cUSDCMock (ERC-7984) | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
+
+A full sale ran on BSC testnet with Zama's real coprocessor, relayer and KMS: three encrypted bids, close, clearing
+count decrypted by the KMS and verified onchain, allocation, refunds and proceeds. Every bidder's token and cUSDC
+balance and the seller's proceeds were then decrypted and matched a plain-text calculation to the unit. Full log with
+transaction hashes: [docs/e2e-bsc-testnet.md](docs/e2e-bsc-testnet.md).
+
+| Transaction                      | Gas on BSC testnet |
+| -------------------------------- | ------------------ |
+| Deploy sale (+ its LaunchToken)  | 4,524,592          |
+| Encrypted bid (incl. cUSDC pull) | ~1,725,000         |
+| Close                            | 593,397            |
+| Settle (KMS proof check)         | 506,141            |
+| Allocate (3 bids)                | 2,721,181          |
+| Withdraw proceeds                | 458,280            |
+
+At 0.1 gwei a bid costs about 0.00017 tBNB.
+
 ## Measured cost (Zama FHEVM mock)
 
 | Price steps | HCU per bid | HCU to close | HCU per allocate call (5 bids) | Per-tx limit |
@@ -69,8 +93,20 @@ clearing off by one, paying the bid price): each one fails it.
 
 ```bash
 npm ci
-npm run judge   # compile + tests (no wallet, no RPC)
+npm run judge   # compile + tests on Zama's local mock (no wallet, no RPC)
 ```
+
+On BNB Smart Chain testnet (needs a funded mnemonic in `$MNEMONIC` or `npx hardhat vars set MNEMONIC`; index 0 deploys
+and keeps the sale moving, indexes 1-3 bid):
+
+```bash
+npm run compile
+node scripts/bsc/deploy.mjs mysale 0.2   # tag, bidding window in hours
+node scripts/bsc/e2e.mjs mysale          # fund bidders with test cUSDC, bid, close, decrypt, settle, allocate, verify
+```
+
+Zama's Hardhat plugin only targets its own networks, so the BSC scripts use ethers and Zama's relayer SDK directly, with
+the chain 97 config in [`scripts/bsc/common.mjs`](scripts/bsc/common.mjs).
 
 ## Networks
 
@@ -81,7 +117,7 @@ config everywhere else, so the same contract runs on the local mock and on BSC t
 
 - [x] Encrypted demand curve, clearing price under FHE, KMS-verified reveal, tests with HCU limits
 - [x] Confidential deposits (ERC-7984), encrypted allocations at one clearing price, refunds, seller proceeds
-- [ ] Deploy on BNB Smart Chain testnet
+- [x] Deploy on BNB Smart Chain testnet, full sale run end to end with real FHE
 - [ ] Web app
 - [ ] Demo video and X thread
 
