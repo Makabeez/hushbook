@@ -103,6 +103,7 @@ and keeps the sale moving, indexes 1-3 bid):
 npm run compile
 node scripts/bsc/deploy.mjs mysale 0.2   # tag, bidding window in hours
 node scripts/bsc/e2e.mjs mysale          # fund bidders with test cUSDC, bid, close, decrypt, settle, allocate, verify
+node scripts/bsc/check-relayer.mjs mysale  # relayer smoke test on a finished sale, sends no transaction
 ```
 
 Zama's Hardhat plugin only targets its own networks, so the BSC scripts use ethers and Zama's relayer SDK directly, with
