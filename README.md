@@ -5,8 +5,10 @@ When the sale closes, the contract computes the clearing price under encryption 
 
 > [!WARNING] This project is not audited, endorsed or operated by Zama. Use at your own risk.
 
+**Try it: [hushbook.vercel.app](https://hushbook.vercel.app)** (BNB Smart Chain testnet, any browser wallet). Get test
+cUSDC in one click, place a sealed bid, or launch your own sealed-bid token sale.
+
 > Built for the **BNB Chain Privacy Hackathon**, Zama track: Confidential Onchain Finance (BNB Smart Chain testnet).
-> Work in progress: see [Status](#status).
 
 ## The problem
 
@@ -48,11 +50,13 @@ sale costs the same with 10 bidders or 10,000.
 
 ## Live on BNB Smart Chain testnet
 
-| Contract                           | Address (chain 97)                                                                                                             |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| HushBookSale (end-to-end run)      | [`0x27d4afF58F2EE84b1f07dF7F1C5BA362308df3f1`](https://testnet.bscscan.com/address/0x27d4afF58F2EE84b1f07dF7F1C5BA362308df3f1) |
-| LaunchToken HUSH (confidential)    | [`0xe4fc037B788aab218902b075aB330F350c4549D4`](https://testnet.bscscan.com/address/0xe4fc037B788aab218902b075aB330F350c4549D4) |
-| Payment: Zama cUSDCMock (ERC-7984) | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
+| Contract                                                | Address (chain 97)                                                                                                             |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| HushBookSale, open public sale (bids until 31 Jan 2027) | [`0xA46a45144866c332E6911e186532C4a138b4b3A3`](https://testnet.bscscan.com/address/0xA46a45144866c332E6911e186532C4a138b4b3A3) |
+| SaleDirectory (sales shown in the app)                  | [`0x8E6aA22759804DaBa5a581C137FBDD42cf5f5fAC`](https://testnet.bscscan.com/address/0x8E6aA22759804DaBa5a581C137FBDD42cf5f5fAC) |
+| HushBookSale (end-to-end run)                           | [`0x27d4afF58F2EE84b1f07dF7F1C5BA362308df3f1`](https://testnet.bscscan.com/address/0x27d4afF58F2EE84b1f07dF7F1C5BA362308df3f1) |
+| LaunchToken HUSH (confidential)                         | [`0xe4fc037B788aab218902b075aB330F350c4549D4`](https://testnet.bscscan.com/address/0xe4fc037B788aab218902b075aB330F350c4549D4) |
+| Payment: Zama cUSDCMock (ERC-7984)                      | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
 
 A full sale ran on BSC testnet with Zama's real coprocessor, relayer and KMS: three encrypted bids, close, clearing
 count decrypted by the KMS and verified onchain, allocation, refunds and proceeds. Every bidder's token and cUSDC
@@ -69,6 +73,22 @@ transaction hashes: [docs/e2e-bsc-testnet.md](docs/e2e-bsc-testnet.md).
 | Withdraw proceeds                | 458,280            |
 
 At 0.1 gwei a bid costs about 0.00017 tBNB.
+
+## Web app
+
+[hushbook.vercel.app](https://hushbook.vercel.app) ([`frontend/`](frontend)): Vite + React + ethers, with Zama's relayer
+SDK running in the browser.
+
+- **Bid.** Pick a price on the ladder and a quantity. The app encrypts both in your browser, lets the sale take the
+  deposit from your cUSDC, and sends the sealed bid. "Get 10,000 test cUSDC" mints and wraps test dollars.
+- **See what the chain sees.** Every bid is listed with its ciphertext handles. "Unseal my bids" decrypts yours only
+  (one gasless signature, valid for a day).
+- **Settle.** After the deadline anyone can close the sale, reveal the clearing price (Zama KMS decryption plus proof,
+  checked onchain), and deliver tokens and refunds in batches. The seller withdraws the proceeds.
+- **Launch a sale.** Deploy your own sale from your wallet with a new confidential token, minted only to winners.
+
+The whole flow was run through the deployed UI in headless Chrome with a test wallet: launch a sale, get cUSDC, two
+bids, close, reveal, deliver, withdraw, unseal. Every decrypted value matched the plain-text calculation.
 
 ## Measured cost (Zama FHEVM mock)
 
@@ -119,7 +139,7 @@ config everywhere else, so the same contract runs on the local mock and on BSC t
 - [x] Encrypted demand curve, clearing price under FHE, KMS-verified reveal, tests with HCU limits
 - [x] Confidential deposits (ERC-7984), encrypted allocations at one clearing price, refunds, seller proceeds
 - [x] Deploy on BNB Smart Chain testnet, full sale run end to end with real FHE
-- [ ] Web app
+- [x] Web app with in-browser encryption, settlement and sale launch
 - [ ] Demo video and X thread
 
 ## License
