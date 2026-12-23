@@ -141,6 +141,9 @@ node scripts/bsc/e2e.mjs mysale          # fund bidders with test cUSDC, bid, cl
 node scripts/bsc/check-relayer.mjs mysale  # relayer smoke test on a finished sale, sends no transaction
 ```
 
+`node scripts/bsc/keeper.mjs` is an optional keeper that finishes every listed sale on its own once bidding ends. It has
+no special rights and uses its own low-value key; anyone can do the same steps from the app.
+
 Zama's Hardhat plugin only targets its own networks, so the BSC scripts use ethers and Zama's relayer SDK directly, with
 the chain 97 config in [`scripts/bsc/common.mjs`](scripts/bsc/common.mjs).
 
