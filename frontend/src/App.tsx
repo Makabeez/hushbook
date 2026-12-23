@@ -115,7 +115,9 @@ export default function App() {
     refreshSales()
       .then((infos) => {
         if (addr || infos.length === 0) return;
-        const open = infos.find((s) => s.seller.toLowerCase() === OFFICIAL_SELLER.toLowerCase() && s.phase === Phase.Bidding);
+        const open = infos.find(
+          (s) => s.seller.toLowerCase() === OFFICIAL_SELLER.toLowerCase() && s.phase === Phase.Bidding,
+        );
         setAddr((open ?? infos[0]).address);
       })
       .catch((e) => setNote({ kind: "err", text: `Could not load sales: ${(e as Error).message}` }));
@@ -146,7 +148,9 @@ export default function App() {
     } catch (e) {
       const err = e as { shortMessage?: string; message?: string; code?: string };
       const text =
-        err.code === "ACTION_REJECTED" ? "You cancelled the request in your wallet." : err.shortMessage || err.message || String(e);
+        err.code === "ACTION_REJECTED"
+          ? "You cancelled the request in your wallet."
+          : err.shortMessage || err.message || String(e);
       setNote({ kind: "err", text });
     } finally {
       setBusy(null);
@@ -199,7 +203,9 @@ export default function App() {
       if (q > info.supply) throw new Error(`At most ${fmt(info.supply)} ${info.tokenSymbol} are for sale.`);
       const deposit = q * priceAt(info, step);
       if (cash !== null && cash < deposit)
-        throw new Error(`Your deposit is ${usd(deposit)} cUSDC but your balance is ${usd(cash)}. Get test cUSDC first.`);
+        throw new Error(
+          `Your deposit is ${usd(deposit)} cUSDC but your balance is ${usd(cash)}. Get test cUSDC first.`,
+        );
       const c = cusdc(w);
       if (!(await cusdcRead.isOperator(w.address, info.address))) {
         setBusy("Allowing this sale to take your deposit (1 of 3)");
@@ -344,7 +350,8 @@ export default function App() {
               <strong>{s.tokenName}</strong>
               <span>{phaseName(s, now)}</span>
               <small>
-                {s.bidCount} sealed bid{s.bidCount === 1 ? "" : "s"}, {s.phase === Phase.Bidding && now < s.endTime ? "closes" : "closed"}{" "}
+                {s.bidCount} sealed bid{s.bidCount === 1 ? "" : "s"},{" "}
+                {s.phase === Phase.Bidding && now < s.endTime ? "closes" : "closed"}{" "}
                 {new Date(s.endTime * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
               </small>
               {s.seller.toLowerCase() === OFFICIAL_SELLER.toLowerCase() && <em>HushBook</em>}
@@ -393,7 +400,9 @@ export default function App() {
               </div>
               <div>
                 <dt>{info.phase === Phase.Bidding && now < info.endTime ? "Bidding ends in" : "Status"}</dt>
-                <dd>{info.phase === Phase.Bidding && now < info.endTime ? left(info.endTime - now) : phaseName(info, now)}</dd>
+                <dd>
+                  {info.phase === Phase.Bidding && now < info.endTime ? left(info.endTime - now) : phaseName(info, now)}
+                </dd>
               </div>
               <div>
                 <dt>Clearing price</dt>
@@ -419,6 +428,48 @@ export default function App() {
             </section>
 
             <section className="col-bid" aria-labelledby="bid-h">
+              <div className="wallet" role="group" aria-labelledby="wallet-h">
+                <div className="wallet-head">
+                  <h3 id="wallet-h">Your wallet</h3>
+                  {wallet && <span className="wallet-addr">{short(wallet.address)}</span>}
+                </div>
+                {wallet ? (
+                  <>
+                    <dl className="wallet-bal">
+                      <div>
+                        <dt>cUSDC</dt>
+                        <dd>{cash === null ? "Encrypted" : usd(cash)}</dd>
+                      </div>
+                      <div>
+                        <dt>{info.tokenSymbol}</dt>
+                        <dd>{held === null ? "Encrypted" : fmt(held)}</dd>
+                      </div>
+                    </dl>
+                    <div className="wallet-actions">
+                      <button className="btn btn-quiet" onClick={showCash} disabled={!!busy}>
+                        {cash === null ? "Show balances" : "Refresh balances"}
+                      </button>
+                      {info.phase === Phase.Bidding && now < info.endTime && (
+                        <button className="btn btn-quiet" onClick={faucet} disabled={!!busy}>
+                          Get 10,000 test cUSDC
+                        </button>
+                      )}
+                    </div>
+                    <p className="wallet-note">
+                      Balances are encrypted onchain. Showing them takes one signature, no gas.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="wallet-note">
+                      Connect a wallet on BNB Smart Chain testnet to get test cUSDC and bid.
+                    </p>
+                    <button className="btn btn-quiet" onClick={connect} disabled={!!busy}>
+                      Connect wallet
+                    </button>
+                  </>
+                )}
+              </div>
               {info.phase === Phase.Bidding && now < info.endTime ? (
                 <>
                   <h3 id="bid-h">Your sealed bid</h3>
@@ -470,7 +521,9 @@ export default function App() {
                         </button>
                       )}
                     </li>
-                    <li className={info.phase > Phase.Allocating ? "done" : info.phase === Phase.Allocating ? "now" : ""}>
+                    <li
+                      className={info.phase > Phase.Allocating ? "done" : info.phase === Phase.Allocating ? "now" : ""}
+                    >
                       <span>
                         Deliver tokens and refunds
                         {info.phase === Phase.Allocating && ` (${info.allocatedCount} of ${info.bidCount} bids)`}
@@ -490,32 +543,16 @@ export default function App() {
                 </>
               )}
 
-              <div className="wallet-row">
-                <span>
-                  cUSDC balance: <strong>{cash === null ? "hidden" : usd(cash)}</strong>
-                </span>
-                <button className="link" onClick={showCash} disabled={!!busy}>
-                  Show balance
-                </button>
-                {info.phase === Phase.Bidding && now < info.endTime && (
-                  <button className="link" onClick={faucet} disabled={!!busy}>
-                    Get 10,000 test cUSDC
-                  </button>
-                )}
-              </div>
-
               {anyAllocated && (
                 <div className="result">
                   <p>
-                    You won <strong>{fmt(won)} {info.tokenSymbol}</strong> at {usd(info.clearingPrice)} cUSDC each and got{" "}
-                    <strong>{usd(refunded)} cUSDC</strong> back.
+                    You won{" "}
+                    <strong>
+                      {fmt(won)} {info.tokenSymbol}
+                    </strong>{" "}
+                    at {usd(info.clearingPrice)} cUSDC each and got <strong>{usd(refunded)} cUSDC</strong> back.
                   </p>
                 </div>
-              )}
-              {held !== null && info.phase === Phase.Done && (
-                <p className="hint">
-                  {info.tokenSymbol} in your wallet: <strong>{fmt(held)}</strong> (encrypted, only you can see it)
-                </p>
               )}
 
               {busy && (
@@ -553,44 +590,44 @@ export default function App() {
               <p className="empty">No bids yet. Be the first: nobody will see your price.</p>
             ) : (
               <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Bid</th>
-                    <th scope="col">Bidder</th>
-                    <th scope="col">Price</th>
-                    <th scope="col">Tokens</th>
-                    <th scope="col">Deposit</th>
-                    <th scope="col">Won</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bids.map((b) => {
-                    const m = mine[b.index];
-                    const sealed = (h: string) => <code title={h}>{h.slice(0, 10)}…</code>;
-                    return (
-                      <tr key={b.index} className={m ? "is-mine" : undefined}>
-                        <td>{b.index + 1}</td>
-                        <td>
-                          <a href={`${EXPLORER}/address/${b.bidder}`} target="_blank" rel="noreferrer">
-                            {short(b.bidder)}
-                          </a>
-                        </td>
-                        <td>{m ? usd(priceAt(info, m.step)) : sealed(b.step)}</td>
-                        <td>{m ? fmt(m.qty) : sealed(b.qty)}</td>
-                        <td>{m ? usd(m.paid) : sealed(b.paid)}</td>
-                        <td>
-                          {m?.allocation !== undefined
-                            ? fmt(m.allocation)
-                            : b.index < info.allocatedCount
-                              ? sealed(b.allocation)
-                              : "–"}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Bid</th>
+                      <th scope="col">Bidder</th>
+                      <th scope="col">Price</th>
+                      <th scope="col">Tokens</th>
+                      <th scope="col">Deposit</th>
+                      <th scope="col">Won</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bids.map((b) => {
+                      const m = mine[b.index];
+                      const sealed = (h: string) => <code title={h}>{h.slice(0, 10)}…</code>;
+                      return (
+                        <tr key={b.index} className={m ? "is-mine" : undefined}>
+                          <td>{b.index + 1}</td>
+                          <td>
+                            <a href={`${EXPLORER}/address/${b.bidder}`} target="_blank" rel="noreferrer">
+                              {short(b.bidder)}
+                            </a>
+                          </td>
+                          <td>{m ? usd(priceAt(info, m.step)) : sealed(b.step)}</td>
+                          <td>{m ? fmt(m.qty) : sealed(b.qty)}</td>
+                          <td>{m ? usd(m.paid) : sealed(b.paid)}</td>
+                          <td>
+                            {m?.allocation !== undefined
+                              ? fmt(m.allocation)
+                              : b.index < info.allocatedCount
+                                ? sealed(b.allocation)
+                                : "–"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
           </section>

@@ -356,14 +356,6 @@ h3 {
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.wallet-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  align-items: baseline;
-  margin-top: 16px;
-  font-size: 0.9rem;
-}
 .steps {
   list-style: none;
   padding: 0;
@@ -572,4 +564,50 @@ tr.is-mine td:first-child {
 }
 td a {
   white-space: nowrap;
+}
+
+/* ---- wallet block: balances and faucet, first thing in the right column */
+.wallet {
+  border: 3px double var(--rule-strong);
+  padding: 14px 16px 12px;
+  margin-bottom: 28px;
+}
+.wallet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.wallet-addr {
+  font-size: 0.85rem;
+  color: var(--steel);
+}
+.wallet-bal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 36px;
+  margin: 6px 0 12px;
+}
+.wallet-bal dt {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.wallet-bal dd {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.wallet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wallet-note {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.wallet .btn-quiet {
+  font-size: 0.92rem;
 }
