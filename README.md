@@ -8,6 +8,8 @@ When the sale closes, the contract computes the clearing price under encryption 
 **Try it: [hushbook.vercel.app](https://hushbook.vercel.app)** (BNB Smart Chain testnet, any browser wallet). Get test
 cUSDC in one click, place a sealed bid, or launch your own sealed-bid token sale.
 
+**Watch the demo (2:18): [youtu.be/ncwBBfiMH7Y](https://youtu.be/ncwBBfiMH7Y)**
+
 > Built for the **BNB Chain Privacy Hackathon**, Zama track: Confidential Onchain Finance (BNB Smart Chain testnet).
 
 ## The problem
@@ -140,7 +142,7 @@ config everywhere else, so the same contract runs on the local mock and on BSC t
 - [x] Confidential deposits (ERC-7984), encrypted allocations at one clearing price, refunds, seller proceeds
 - [x] Deploy on BNB Smart Chain testnet, full sale run end to end with real FHE
 - [x] Web app with in-browser encryption, settlement and sale launch
-- [ ] Demo video and X thread
+- [x] Demo video
 
 ## License
 
