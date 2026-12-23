@@ -8,9 +8,9 @@ When the sale closes, the contract computes the clearing price under encryption 
 **Try it: [hushbook.vercel.app](https://hushbook.vercel.app)** (BNB Smart Chain testnet, any browser wallet). Get test
 cUSDC in one click, place a sealed bid, or launch your own sealed-bid token sale.
 
-**Watch the demo (2:18): [youtu.be/ncwBBfiMH7Y](https://youtu.be/ncwBBfiMH7Y)**
+**Watch the demo (2:44): [youtu.be/bgXQObWWH-8](https://youtu.be/bgXQObWWH-8)**
 
-> Built for the **BNB Chain Privacy Hackathon**, Zama track: Confidential Onchain Finance (BNB Smart Chain testnet).
+> Built for the **BNB Chain Privacy Hackathon**, Zama and Four.meme tracks (BNB Smart Chain testnet).
 
 ## The problem
 
