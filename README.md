@@ -92,6 +92,19 @@ SDK running in the browser.
 The whole flow was run through the deployed UI in headless Chrome with a test wallet: launch a sale, get cUSDC, two
 bids, close, reveal, deliver, withdraw, unseal. Every decrypted value matched the plain-text calculation.
 
+## Launch on OpenFour (Four.meme)
+
+A sealed sale can go straight to a launch on [OpenFour](https://github.com/four-meme-community/openfour-docs),
+Four.meme's launch engine. [`OpenFourRail`](contracts/openfour/OpenFourRail.sol) is the sale's seller. It takes the
+privately found price, creates the token and buys the whole sale in one transaction, so there is nothing to snipe.
+OpenFour opens a PancakeSwap pool at that same price with burned liquidity, and winners swap 1 for 1.
+
+It ran end to end on **public BSC testnet**, against our own copy of OpenFour deployed with its developer toolkit:
+[launch transaction](https://testnet.bscscan.com/tx/0xbdd246962329946574b883b5704cc9f60dc88e1549f473f9e57551cc50d6e424).
+Addresses, all transactions, and what is simulated: [`docs/openfour.md`](docs/openfour.md).
+
+What is protected, from whom, and what is not: [`docs/threat-model.md`](docs/threat-model.md).
+
 ## Measured cost (Zama FHEVM mock)
 
 | Price steps | HCU per bid | HCU to close | HCU per allocate call (5 bids) | Per-tx limit |
@@ -143,6 +156,8 @@ config everywhere else, so the same contract runs on the local mock and on BSC t
 - [x] Deploy on BNB Smart Chain testnet, full sale run end to end with real FHE
 - [x] Web app with in-browser encryption, settlement and sale launch
 - [x] Demo video
+- [x] OpenFour launch rail, run end to end on BNB Smart Chain testnet
+- [ ] Emergency exit if decryption never arrives, audit
 
 ## License
 
