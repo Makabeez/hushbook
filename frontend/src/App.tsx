@@ -368,10 +368,10 @@ export default function App() {
       </header>
 
       <section className="intro">
-        <h1>Bid in private. Everyone pays one price.</h1>
+        <h1>Bots win by reading your bid. Here, they can't.</h1>
         <p>
           HushBook runs sealed-bid token sales on BNB Chain. Your price and size are encrypted in your browser with Zama
-          FHE, so nobody can front-run, snipe or copy them. When bidding ends, only the clearing price is revealed.
+          FHE and never opened. When bidding ends, only one number is revealed: the price every winner pays.
         </p>
         <div className="intro-actions">
           {canTry && !wallet && (
