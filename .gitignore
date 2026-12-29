@@ -43,3 +43,4 @@ frontend/public/relayer-sdk-js.umd.js
 frontend/public/tfhe_bg.wasm
 frontend/public/kms_lib_bg.wasm
 frontend/public/workerHelpers.js
+.vercel
