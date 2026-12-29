@@ -11,14 +11,20 @@ const PER_HOUR = 40; // for everyone together, counted from the chain so it hold
 const PER_IP = 4; // best effort, per server instance
 const BLOCKS_PER_HOUR = 8000;
 
+class SetupError extends Error {}
+
 const seen = new Map(); // ip -> recent request times
 
 function provider() {
   return new JsonRpcProvider(RPC, 97, { staticNetwork: true });
 }
 function faucet(p) {
-  const key = process.env.FAUCET_KEY?.trim();
-  return key ? new Wallet(key, p) : null;
+  const raw = process.env.FAUCET_KEY?.trim();
+  if (!raw) return null;
+  // accept quotes, a missing 0x or a pasted NAME=value; anything without exactly one 32-byte hex key is a setup mistake
+  const m = raw.match(/(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F])/);
+  if (!m) throw new SetupError(`FAUCET_KEY is not a private key (${raw.length} characters, expected 66)`);
+  return new Wallet(`0x${m[0]}`, p);
 }
 
 export default async function handler(req, res) {
@@ -74,6 +80,7 @@ export default async function handler(req, res) {
     }
   } catch (e) {
     console.error("start failed:", e?.shortMessage || e?.message || e);
+    if (e instanceof SetupError) return res.status(503).json({ ready: false, error: e.message });
     return res.status(502).json({ error: "BNB testnet did not answer. Try again in a moment." });
   }
 }
