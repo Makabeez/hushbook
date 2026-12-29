@@ -14,19 +14,29 @@ if (!fs.existsSync(file)) {
 const key = fs.readFileSync(file, "utf8").trim();
 console.log(`Fund this address with tBNB: ${new ethers.Wallet(key).address}`);
 if (process.argv.includes("--vercel")) {
-  // no copy and paste: hand the key straight to Vercel's own CLI (asks you to log in the first time)
-  const cwd = path.join(import.meta.dirname, "..");
+  // no copy and paste: hand the key straight to Vercel's own CLI, then redeploy so it takes effect
   const vercel = (args, input) =>
     spawnSync("npx", ["--yes", "vercel@latest", ...args], {
-      cwd,
       input,
       stdio: [input === undefined ? "inherit" : "pipe", "inherit", "inherit"],
     }).status === 0;
+  const where = ["--project", "hushbook"];
   const done =
-    vercel(["link", "--yes", "--project", "hushbook"]) &&
-    (vercel(["env", "rm", "FAUCET_KEY", "production", "--yes"]) || true) &&
-    vercel(["env", "add", "FAUCET_KEY", "production"], key);
-  console.log(done ? "FAUCET_KEY is saved in Vercel. Now redeploy." : "Vercel did not accept it, see above.");
+    (vercel(["whoami"]) || vercel(["login"])) &&
+    vercel(
+      ["env", "add", "FAUCET_KEY", "--environment", "production", "--sensitive", "--force", "--yes", ...where],
+      key,
+    );
+  if (!done) {
+    console.log("\nVercel did not accept it. The message above says why.");
+    process.exit(1);
+  }
+  console.log("\nFAUCET_KEY is saved in Vercel. Redeploying...");
+  console.log(
+    vercel(["redeploy", "hushbook.vercel.app"])
+      ? "\nAll done."
+      : "\nThe key is saved, but the redeploy did not start. In Vercel: Deployments, the ... menu, Redeploy.",
+  );
 } else {
   const clip = spawnSync("clip.exe", { input: key });
   console.log(clip.status === 0 ? "The key is on your clipboard." : `Clipboard not available. The key is in ${file}`);
