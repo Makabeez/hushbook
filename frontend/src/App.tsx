@@ -28,6 +28,8 @@ import {
   type Wallet,
 } from "./chain";
 import { decrypt, encryptBid, revealClearing } from "./fhe";
+import { Bot } from "./Bot";
+import { forgetGuest, guestReady, savedGuest, startGuest } from "./guest";
 import { GuillocheDefs, Ladder } from "./Ladder";
 import { Launch } from "./Launch";
 
@@ -67,7 +69,8 @@ const phaseName = (s: SaleInfo, now: number) =>
         : "Finished";
 
 export default function App() {
-  const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [wallet, setWallet] = useState<Wallet | null>(savedGuest);
+  const [canTry, setCanTry] = useState(false);
   const [sales, setSales] = useState<SaleInfo[]>([]);
   const [addr, setAddr] = useState<string>(() => new URLSearchParams(location.search).get("sale") ?? "");
   const [info, setInfo] = useState<SaleInfo | null>(null);
@@ -84,6 +87,10 @@ export default function App() {
   const [showLaunch, setShowLaunch] = useState(false);
   const [withdrawn, setWithdrawn] = useState<string | null>(null);
   const loading = useRef(false);
+
+  useEffect(() => {
+    guestReady().then(setCanTry);
+  }, []);
 
   // ---- data
   const refreshSales = useCallback(async () => {
@@ -150,6 +157,8 @@ export default function App() {
       const text =
         err.code === "ACTION_REJECTED"
           ? "You cancelled the request in your wallet."
+          : err.code === "INSUFFICIENT_FUNDS"
+            ? `Not enough tBNB for gas.${wallet?.guest ? " The test wallet only covers a couple of bids: connect your own wallet to go on." : ""}`
           : err.shortMessage || err.message || String(e);
       setNote({ kind: "err", text });
     } finally {
@@ -165,6 +174,33 @@ export default function App() {
   }
 
   const connect = () => run("Connecting", async () => void (await needWallet()));
+
+  const tryIt = () => {
+    document.getElementById("bid")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return run("Making you a test wallet with gas and 10,000 test cUSDC", async () => {
+      const w = await startGuest();
+      setWallet(w);
+      setCash(FAUCET); // exactly what was just wrapped for this new address
+      setHeld(0n);
+      setMine({});
+      // land on a sale that takes bids
+      if (!info || info.phase !== Phase.Bidding || now >= info.endTime) {
+        const open = sales.find((s) => s.phase === Phase.Bidding && now < s.endTime);
+        if (open) setAddr(open.address);
+      }
+      return "Your test wallet is ready. Pick a price on the ladder and place a sealed bid.";
+    });
+  };
+
+  const useOwnWallet = () =>
+    run("Connecting", async () => {
+      const w = await connectWallet();
+      forgetGuest();
+      setWallet(w);
+      setCash(null);
+      setHeld(null);
+      setMine({});
+    });
 
   const faucet = () =>
     run("Getting test cUSDC", async () => {
@@ -326,8 +362,8 @@ export default function App() {
           <img src="/mark.svg" alt="" width="28" height="28" />
           <span>HushBook</span>
         </a>
-        <button className="btn btn-quiet" onClick={connect} disabled={!!busy}>
-          {wallet ? short(wallet.address) : "Connect wallet"}
+        <button className="btn btn-quiet" onClick={wallet?.guest ? useOwnWallet : connect} disabled={!!busy}>
+          {wallet && !wallet.guest ? short(wallet.address) : "Connect wallet"}
         </button>
       </header>
 
@@ -337,6 +373,16 @@ export default function App() {
           HushBook runs sealed-bid token sales on BNB Chain. Your price and size are encrypted in your browser with Zama
           FHE, so nobody can front-run, snipe or copy them. When bidding ends, only the clearing price is revealed.
         </p>
+        <div className="intro-actions">
+          {canTry && !wallet && (
+            <button className="btn btn-primary" onClick={tryIt} disabled={!!busy || !info}>
+              Try it now, no wallet needed
+            </button>
+          )}
+          <a className="btn btn-quiet" href="#bot">
+            Try to read someone's bid
+          </a>
+        </div>
       </section>
 
       {sales.length > 0 && (
@@ -427,10 +473,10 @@ export default function App() {
               <Ladder sale={info} selected={step} onSelect={setStep} myBids={myBidList} />
             </section>
 
-            <section className="col-bid" aria-labelledby="bid-h">
+            <section className="col-bid" id="bid" aria-labelledby="bid-h">
               <div className="wallet" role="group" aria-labelledby="wallet-h">
                 <div className="wallet-head">
-                  <h3 id="wallet-h">Your wallet</h3>
+                  <h3 id="wallet-h">{wallet?.guest ? "Your test wallet" : "Your wallet"}</h3>
                   {wallet && <span className="wallet-addr">{short(wallet.address)}</span>}
                 </div>
                 {wallet ? (
@@ -456,17 +502,28 @@ export default function App() {
                       )}
                     </div>
                     <p className="wallet-note">
-                      Balances are encrypted onchain. Showing them takes one signature, no gas.
+                      {wallet.guest
+                        ? "A throwaway test wallet, kept only in this browser. Never send real money to it."
+                        : "Balances are encrypted onchain. Showing them takes one signature, no gas."}
                     </p>
                   </>
                 ) : (
                   <>
                     <p className="wallet-note">
-                      Connect a wallet on BNB Smart Chain testnet to get test cUSDC and bid.
+                      {canTry
+                        ? "No wallet? Get a test one with gas and 10,000 test cUSDC, in one click."
+                        : "Connect a wallet on BNB Smart Chain testnet to get test cUSDC and bid."}
                     </p>
-                    <button className="btn btn-quiet" onClick={connect} disabled={!!busy}>
-                      Connect wallet
-                    </button>
+                    <div className="wallet-actions">
+                      {canTry && (
+                        <button className="btn btn-quiet" onClick={tryIt} disabled={!!busy}>
+                          Get a test wallet
+                        </button>
+                      )}
+                      <button className="btn btn-quiet" onClick={connect} disabled={!!busy}>
+                        Connect wallet
+                      </button>
+                    </div>
                   </>
                 )}
               </div>
@@ -572,6 +629,8 @@ export default function App() {
               )}
             </section>
           </div>
+
+          <Bot key={info.address} sale={info} bids={bids} me={wallet?.address ?? null} />
 
           <section className="book" aria-labelledby="book-h">
             <div className="book-head">

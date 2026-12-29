@@ -3,7 +3,7 @@ import {
   Contract,
   ContractFactory,
   JsonRpcProvider,
-  JsonRpcSigner,
+  type AbstractSigner,
   type Eip1193Provider,
   type TransactionReceipt,
   type TransactionResponse,
@@ -19,7 +19,7 @@ export const EXPLORER = "https://testnet.bscscan.com";
 /** All reads go through this RPC, never through the wallet (wallet RPCs throttle and return opaque errors). */
 export const READ_RPC =
   (import.meta.env.VITE_BSC_TESTNET_RPC as string | undefined) || "https://bsc-testnet-rpc.publicnode.com";
-export const readProvider = new JsonRpcProvider(READ_RPC, CHAIN_ID, { staticNetwork: true });
+export const readProvider = new JsonRpcProvider(READ_RPC, CHAIN_ID, { staticNetwork: true, pollingInterval: 1000 });
 
 /** Zama's confidential USDC mock on BSC testnet (ERC-7984, wraps USDCMock 1:1, 6 decimals). */
 export const CUSDC = "0xbD875FBC6048461f703691793049Da082CeF9e78";
@@ -28,6 +28,13 @@ export const DIRECTORY =
   (import.meta.env.VITE_DIRECTORY as string | undefined) || "0x8E6aA22759804DaBa5a581C137FBDD42cf5f5fAC";
 /** Sales listed by this seller are the project's own (shown first). */
 export const OFFICIAL_SELLER = "0xd96280D12F35f88a216daC4be12405fE310dcAa9";
+
+/** An unprotected sale with plain-text bids, only for the "Be the bot" comparison (contracts/demo/OpenSale.sol). */
+export const OPEN_SALE = "0xBF39b2Fa23083cF8700F42c20220dda2FA733D09";
+export const openSaleAbi = [
+  "function bidCount() view returns (uint256)",
+  "function bids(uint256) view returns (address bidder, uint64 price, uint64 quantity)",
+];
 
 export const saleAbi = saleArt.abi;
 export const saleBytecode = saleArt.bytecode as string;
@@ -145,7 +152,8 @@ declare global {
   }
 }
 
-export type Wallet = { signer: JsonRpcSigner; address: string };
+/** `guest` marks the throwaway test wallet made in this browser (see guest.ts). */
+export type Wallet = { signer: AbstractSigner; address: string; guest?: boolean };
 
 export async function connectWallet(): Promise<Wallet> {
   if (!window.ethereum) throw new Error("No browser wallet found. Install MetaMask or Rabby, then reload.");

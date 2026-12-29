@@ -1,5 +1,5 @@
 import { createInstance, initSDK, type FhevmInstance } from "@zama-fhe/relayer-sdk/bundle";
-import type { JsonRpcSigner } from "ethers";
+import { Wallet as KeyWallet, type AbstractSigner } from "ethers";
 import { CHAIN_ID, CUSDC, READ_RPC } from "./chain";
 
 /** Zama on BNB Smart Chain testnet. Host contracts from Zama's BSC deployment; the gateway (chain 10901)
@@ -51,7 +51,7 @@ const key = (user: string, contracts: string[]) =>
   `hushbook:decrypt:${user.toLowerCase()}:${contracts.map((c) => c.toLowerCase()).sort().join(",")}`;
 
 /** One signature (no gas) lets you read your own encrypted values in these contracts for a day. */
-async function session(signer: JsonRpcSigner, contracts: string[]): Promise<DecryptSession> {
+async function session(signer: AbstractSigner, contracts: string[]): Promise<DecryptSession> {
   const user = await signer.getAddress();
   const k = key(user, contracts);
   try {
@@ -86,7 +86,7 @@ const ZERO = "0x" + "0".repeat(64);
 
 /** Decrypt handles you are allowed to read. Returns a map handle -> value (uninitialised handles read as 0). */
 export async function decrypt(
-  signer: JsonRpcSigner,
+  signer: AbstractSigner,
   sale: string,
   token: string,
   pairs: { handle: string; contractAddress: string }[],
@@ -117,4 +117,36 @@ export async function revealClearing(handle: string): Promise<{ count: number; p
   const sdk = await fhe();
   const { clearValues, decryptionProof } = await sdk.publicDecrypt([handle]);
   return { count: Number((clearValues as Record<string, bigint | number>)[handle]), proof: decryptionProof };
+}
+
+/** Really try to read somebody else's ciphertext, the two ways there are, with a fresh key. Returns the refusals.
+ *  If a network error gets in the way it is thrown, never shown as a refusal. */
+export async function snoop(handle: string, sale: string): Promise<{ publicTry: string; userTry: string }> {
+  const sdk = await fhe();
+  const refusal = async (attempt: () => Promise<unknown>) => {
+    try {
+      await attempt();
+    } catch (e) {
+      const m = (e as Error).message ?? "";
+      const line = m.split("\n").find((l) => /not allowed|not authorized/i.test(l));
+      if (line) return line.trim();
+      throw e;
+    }
+    throw new Error("the value was readable, which should be impossible");
+  };
+  const publicTry = await refusal(() => sdk.publicDecrypt([handle]));
+  const userTry = await refusal(async () => {
+    const thief = KeyWallet.createRandom();
+    const { publicKey, privateKey } = sdk.generateKeypair();
+    const start = Math.floor(Date.now() / 1000);
+    const m = sdk.createEIP712(publicKey, [sale], start, 1);
+    const sig = await thief.signTypedData(
+      m.domain,
+      { UserDecryptRequestVerification: [...m.types.UserDecryptRequestVerification] },
+      m.message,
+    );
+    const pair = [{ handle, contractAddress: sale }];
+    await sdk.userDecrypt(pair, privateKey, publicKey, sig.replace(/^0x/, ""), [sale], thief.address, start, 1);
+  });
+  return { publicTry, userTry };
 }

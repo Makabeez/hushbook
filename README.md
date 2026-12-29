@@ -92,6 +92,16 @@ SDK running in the browser.
 The whole flow was run through the deployed UI in headless Chrome with a test wallet: launch a sale, get cUSDC, two
 bids, close, reveal, deliver, withdraw, unseal. Every decrypted value matched the plain-text calculation.
 
+## Try it in a minute
+
+- **Try it now, no wallet needed.** The app makes a throwaway test wallet in your browser and one transaction
+  ([`QuickStart`](contracts/demo/QuickStart.sol)) gives it gas and 10,000 test cUSDC. Then place a real sealed bid.
+- **Be the bot.** Try to read a stranger's bid. In an ordinary sale ([`OpenSale`](contracts/demo/OpenSale.sol), built
+  for the comparison) you can. In HushBook, Zama's access rules refuse, and the app shows you the actual refusals.
+
+The gas comes from a small testnet wallet behind [`frontend/api/start.js`](frontend/api/start.js), limited to 40 new
+wallets an hour. If it is empty, the button disappears and a normal wallet still works.
+
 ## Launch on OpenFour (Four.meme)
 
 A sealed sale can go straight to a launch on [OpenFour](https://github.com/four-meme-community/openfour-docs),

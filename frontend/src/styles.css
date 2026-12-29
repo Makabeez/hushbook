@@ -611,3 +611,110 @@ td a {
 .wallet .btn-quiet {
   font-size: 0.92rem;
 }
+
+/* ---- first actions */
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.intro-actions .btn {
+  width: auto;
+  padding: 11px 20px;
+  text-decoration: none;
+}
+
+/* ---- be the bot */
+.bot {
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 3px double var(--rule-strong);
+  scroll-margin-top: 12px;
+}
+.bot h2 {
+  margin: 0 0 6px;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.bot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 40px;
+  flex-wrap: wrap;
+}
+.bot-head > div {
+  flex: 1 1 22rem;
+}
+.bot-head .btn {
+  width: auto;
+  margin-bottom: 16px;
+}
+.bot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  border: 1px solid var(--rule-strong);
+}
+.bot-side {
+  padding: 18px 22px;
+  min-width: 0;
+}
+.bot-side h3 {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+.bot-sealed {
+  border-left: 1px solid var(--rule-strong);
+  background: var(--paper-deep);
+}
+.bot-verdict {
+  margin: 0 0 10px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.bot-side:not(.bot-sealed) .bot-verdict {
+  color: var(--red);
+}
+.bot-side dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 32px;
+  margin: 0 0 14px;
+}
+.bot-side dt {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.bot-side dd {
+  margin: 0;
+  font-weight: 700;
+}
+.bot-side .hint {
+  margin: 0;
+}
+.bot-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.92rem;
+}
+.bot-log li {
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+}
+.bot-log code {
+  display: block;
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 860px) {
+  .bot-grid {
+    grid-template-columns: 1fr;
+  }
+  .bot-sealed {
+    border-left: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+}

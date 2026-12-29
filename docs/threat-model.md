@@ -52,6 +52,8 @@ reveals less. Losing bids and the bid price of winners stay sealed forever.
 - The refund delay starts when proceeds are collected, so someone has to call `collect`. Anyone can.
 - Rounding leaves a remainder in the rail (under 0.1% of the raise). It cannot be withdrawn by anyone.
 - The app decrypts in the browser: a compromised device or a malicious copy of the site can see that user's bids.
+- "Try it now, no wallet" keeps a throwaway key in the browser's storage. That is fine for test tokens and nothing else.
+  Its gas wallet can be emptied by someone determined, within an hourly limit; it only holds free testnet tBNB.
 - No external audit.
 
 ## How it could be misused
