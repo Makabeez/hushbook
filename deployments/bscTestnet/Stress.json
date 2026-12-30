@@ -1,0 +1,14 @@
+{
+  "note": "Our own test wallets, not users",
+  "sale": "0x7Ff74c86095015846BD6632a841570421788aA33",
+  "bidders": 25,
+  "winners": 21,
+  "overbidders": 2,
+  "clearingPrice": 0.1,
+  "bidGas": {
+    "min": 1722177,
+    "max": 1730814
+  },
+  "settledBy": "the keeper",
+  "passed": true
+}

@@ -115,6 +115,12 @@ Addresses, all transactions, and what is simulated: [`docs/openfour.md`](docs/op
 
 What is protected, from whom, and what is not: [`docs/threat-model.md`](docs/threat-model.md).
 
+## Stress test
+
+25 bids from our own test wallets in one sale on public BSC testnet: the clearing price, all 25 allocations and refunds
+matched a plain-number prediction exactly, and the public keeper settled it in seven transactions within 91 seconds of
+the close. Details: [`docs/stress-test.md`](docs/stress-test.md).
+
 ## Measured cost (Zama FHEVM mock)
 
 | Price steps | HCU per bid | HCU to close | HCU per allocate call (5 bids) | Per-tx limit |
